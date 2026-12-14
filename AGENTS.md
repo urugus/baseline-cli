@@ -2,7 +2,7 @@
 
 ## Project Structure & Module Organization
 
-This repository contains a small Go CLI for read-only IssueHunt Baseline access. The executable entry point is `cmd/baseline/main.go`. CLI commands live in `internal/cli`, API access and response types live in `internal/baseline`, and local configuration helpers live in `internal/config`. Tests are colocated with the package they cover, using Go’s `*_test.go` convention. Build outputs are written to `baseline` or `dist/`; do not commit generated binaries.
+This repository contains a small Go CLI for IssueHunt Baseline access. The executable entry point is `cmd/baseline/main.go`. CLI commands live in `internal/cli`, API access and response types live in `internal/baseline`, and local configuration helpers live in `internal/config`. Tests are colocated with the package they cover, using Go’s `*_test.go` convention. Build outputs are written to `baseline` or `dist/`; do not commit generated binaries.
 
 ## Build, Test, and Development Commands
 
@@ -31,4 +31,4 @@ Pull requests should include a concise summary, testing performed, and any relea
 
 ## Security & Configuration Tips
 
-This CLI is intentionally read-only: preserve the GET-only safety model and avoid adding arbitrary URL access. Never print API keys. Keep credentials in `BASELINE_API_KEY` or the local config file, and ensure config-file changes maintain restrictive permissions.
+Keep reads GET-only. Only an explicit `vulnerabilities update` may POST a validated action to the fixed Baseline API endpoint for one UUID. Do not add arbitrary URL access or follow redirects for writes. Test writes only with mocked HTTP. Never print API keys. Keep credentials in `BASELINE_API_KEY` or the local config file, and ensure config-file changes maintain restrictive permissions.

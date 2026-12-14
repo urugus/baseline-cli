@@ -1,9 +1,7 @@
 # baseline-cli
 
-Read-only CLI for IssueHunt Baseline.
-
-This tool is intentionally scoped to reference operations. It only implements
-GET-based API calls and does not expose arbitrary URL access.
+CLI for IssueHunt Baseline. List and inspect vulnerabilities with GET requests.
+Only the explicit `vulnerabilities update` command changes data in Baseline.
 
 ## Install
 
@@ -51,7 +49,7 @@ baseline config get api-key
 baseline config path
 ```
 
-## Usage
+## Read vulnerabilities
 
 ```sh
 baseline vulnerabilities list
@@ -69,13 +67,39 @@ The legacy `--json` flag is still supported as an alias for `--format json`.
 Use `ndjson` for one-record-per-line output that is easy to stream, filter, and
 pass to coding agents or other command-line tools.
 
+## Change one vulnerability's status
+
+Use a User API Key with permission to change the finding. Copy its UUID from
+the ID column of `vulnerabilities list`. The display number (NB) is not an ID.
+Both examples below **write to Baseline**.
+
+```sh
+baseline vulnerabilities update <id> --status remediate
+baseline vulnerabilities update <id> --status invalidate --reason "False positive confirmed by review"
+```
+
+Specify `--status` exactly once. The Baseline API v1 action types are
+`triage`, `remediate`, `closed.resolved`, `suspend`, and `invalidate`.
+The server decides which transitions are permitted for the current state and key.
+
+The [IssueHunt CLI v0.1.0](https://www.npmjs.com/package/@issuehunt-io/baseline/v/0.1.0)
+documents this operation as `vulnerabilities action`. Its
+`schema vulnerabilities action` requires only `type` (the status).
+An optional, nonblank `--reason` goes into `summary`, including for `invalidate`.
+This records a reason on the action. Posting a separate comment would require
+the distinct `vulnerabilities message` operation, which this CLI does not call.
+
+The command prints a plain-text confirmation. Structured formats and custom
+API base URLs are for reads only. If a connection fails, check the finding
+with `vulnerabilities get` before retrying.
+
 ## Safety Policy
 
-- Only GET requests are implemented.
-- API paths are fixed by subcommand.
-- Arbitrary URLs are not accepted.
-- API keys are read from `BASELINE_API_KEY` and never printed.
-- Create, update, and delete operations are intentionally out of scope.
+- List and get use only GET. Filtering with `list --status` never writes.
+- Update sends one POST to `https://baseline-api.issuehunt.io/api/v1/vulnerabilities/{id}/actions`
+  after input validation. It does not follow redirects.
+- No generic request command or bulk updates are available.
+- API keys come from `BASELINE_API_KEY` or local configuration. Keep them private.
 
 ## Release
 
