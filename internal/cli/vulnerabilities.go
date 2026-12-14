@@ -16,11 +16,51 @@ func newVulnerabilitiesCommand(global *globalOptions) *cobra.Command {
 	cmd := &cobra.Command{
 		Use:     "vulnerabilities",
 		Aliases: []string{"vulns", "vuln"},
-		Short:   "Read vulnerabilities",
+		Short:   "List, inspect, or update vulnerabilities",
 	}
 
 	cmd.AddCommand(newVulnerabilitiesListCommand(global))
 	cmd.AddCommand(newVulnerabilitiesGetCommand(global))
+	cmd.AddCommand(newVulnerabilitiesUpdateCommand(global))
+	return cmd
+}
+
+func newVulnerabilitiesUpdateCommand(global *globalOptions) *cobra.Command {
+	var statuses, reasons []string
+	cmd := &cobra.Command{
+		Use:   "update <id> --status <status>",
+		Short: "Record a status change for one vulnerability by UUID",
+		Args:  cobra.ExactArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			if len(statuses) != 1 {
+				return fmt.Errorf("specify --status exactly once")
+			}
+			var reason string
+			if len(reasons) > 0 {
+				if len(reasons) != 1 || strings.TrimSpace(reasons[0]) == "" {
+					return fmt.Errorf("provide at most one non-empty --reason")
+				}
+				reason = reasons[0]
+			}
+			if global.json || global.format != "table" {
+				return fmt.Errorf("structured output is only supported for list and get")
+			}
+			if cmd.Flags().Changed("base-url") {
+				return fmt.Errorf("--base-url is only supported for reads")
+			}
+			client, err := baseline.NewClient(baseline.ClientOptions{})
+			if err != nil {
+				return err
+			}
+			if err := client.UpdateVulnerabilityStatus(cmd.Context(), args[0], statuses[0], reason); err != nil {
+				return err
+			}
+			fmt.Fprintf(cmd.OutOrStdout(), "Recorded %s for %s\n", statuses[0], args[0])
+			return nil
+		},
+	}
+	cmd.Flags().StringArrayVar(&statuses, "status", nil, "Required status: "+baseline.VulnerabilityStatuses())
+	cmd.Flags().StringArrayVar(&reasons, "reason", nil, "Optional reason recorded as the action summary")
 	return cmd
 }
 

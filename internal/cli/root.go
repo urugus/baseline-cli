@@ -23,13 +23,13 @@ func NewRootCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "baseline",
-		Short: "Read-only CLI for IssueHunt Baseline",
-		Long:  "Read-only CLI for IssueHunt Baseline. This tool only implements GET-based commands.",
+		Short: "CLI for IssueHunt Baseline",
+		Long:  "CLI for IssueHunt Baseline. Only vulnerabilities update writes to Baseline.",
 	}
 
-	cmd.PersistentFlags().StringVar(&opts.baseURL, "base-url", "", "Baseline API base URL")
-	cmd.PersistentFlags().BoolVar(&opts.json, "json", false, "Print raw JSON response")
-	cmd.PersistentFlags().StringVar(&opts.format, "format", "table", "Output format: table, json, ndjson")
+	cmd.PersistentFlags().StringVar(&opts.baseURL, "base-url", "", "Baseline API base URL for reads")
+	cmd.PersistentFlags().BoolVar(&opts.json, "json", false, "Print raw JSON response for reads")
+	cmd.PersistentFlags().StringVar(&opts.format, "format", "table", "Read output format: table, json, ndjson")
 
 	cmd.AddCommand(newConfigCommand())
 	cmd.AddCommand(newVersionCommand())
